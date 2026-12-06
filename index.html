@@ -1,0 +1,763 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#c95c0b">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;1,500&family=Noto+Serif+Gujarati:wght@400;600&display=swap">
+    <title>Swaminarayan Sampraday</title>
+    <style>
+        :root {
+            color-scheme: light;
+            /* Mandir palette: ivory, saffron (kesar), kumkum maroon and gold */
+            --page-bg: #fdf5e6;
+            --page-glow: rgba(244, 146, 40, 0.20);
+            --surface: #fffaf0;
+            --text: #3b1a10;
+            --muted: #7a4a30;
+            --gold: #a5500c;
+            --accent: #8c1d18;
+            --button-bg: #fff6e4;
+            --button-border: #e2b15c;
+            --answer-bg: #fffaf0;
+            --saffron-1: #c95c0b;
+            --saffron-2: #a63c0c;
+            --frame: #d9a441;
+            --shadow: rgba(140, 60, 10, 0.16);
+        }
+
+        body.dark-mode {
+            color-scheme: dark;
+            /* Temple at night: deep maroon with gold */
+            --page-bg: #1c0c09;
+            --page-glow: rgba(255, 150, 50, 0.13);
+            --surface: #2b130e;
+            --text: #fbeedb;
+            --muted: #e2c29b;
+            --gold: #f3b84a;
+            --accent: #ffd27f;
+            --button-bg: #361a12;
+            --button-border: #8c5a22;
+            --answer-bg: #2b130e;
+            --saffron-1: #d4670f;
+            --saffron-2: #a8400c;
+            --frame: #c8913a;
+            --shadow: rgba(0, 0, 0, 0.45);
+        }
+
+        * { box-sizing: border-box; }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Helvetica Neue", Arial, sans-serif;
+            margin: 0;
+            min-height: 100vh;
+            padding: 22px 20px 32px;
+            background: radial-gradient(ellipse 90% 55% at 50% -8%, var(--page-glow), transparent 70%) no-repeat, var(--page-bg);
+            color: var(--text);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 20px;
+            transition: background-color 180ms ease, color 180ms ease;
+        }
+
+        .top-bar {
+            width: 100%;
+            max-width: 1000px;
+            display: flex;
+            justify-content: flex-end;
+        }
+
+        .theme-toggle {
+            display: inline-flex;
+            align-items: center;
+            gap: 9px;
+            padding: 10px 15px;
+            border: 1px solid var(--button-border);
+            border-radius: 999px;
+            background: var(--button-bg);
+            color: var(--text);
+            font: inherit;
+            font-size: 14px;
+            font-weight: 650;
+            cursor: pointer;
+        }
+
+        .welcome {
+            text-align: center;
+            margin-top: 2px;
+        }
+
+        .welcome h1 {
+            margin: 0;
+            font-size: clamp(32px, 5vw, 48px);
+            line-height: 1.08;
+            font-weight: 800;
+            letter-spacing: -0.045em;
+            color: var(--accent);
+        }
+
+        /* Small gold ornament under the heading */
+        .welcome::after {
+            content: "\2726";
+            display: block;
+            margin: 10px auto 0;
+            width: 180px;
+            max-width: 60vw;
+            color: var(--frame);
+            font-size: 14px;
+            line-height: 1;
+            background: linear-gradient(90deg, transparent, var(--frame) 30%, transparent 44%, transparent 56%, var(--frame) 70%, transparent) center / 100% 1px no-repeat;
+        }
+
+        #timeGreeting {
+            margin: 10px 0 0;
+            color: var(--muted);
+            font-size: clamp(18px, 2.4vw, 23px);
+            font-weight: 650;
+            letter-spacing: -0.015em;
+        }
+
+        /* Live time with a compact date-card on its right */
+        .time-calendar-row {
+            width: min(920px, 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 22px;
+        }
+
+        .digital-clock {
+            min-width: 0;
+            flex: 1 1 auto;
+            display: flex;
+            align-items: baseline;
+            justify-content: center;
+            gap: 13px;
+            padding: 8px 0 15px;
+            color: var(--text);
+            border-bottom: 1px solid var(--button-border);
+        }
+
+        #digitalClock {
+            font-family: "SF Mono", SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+            font-size: clamp(38px, 7.6vw, 82px);
+            font-weight: 700;
+            letter-spacing: 0.075em;
+            line-height: 1;
+            font-variant-numeric: tabular-nums;
+            white-space: nowrap;
+        }
+
+        .clock-period {
+            font-size: clamp(14px, 2.1vw, 19px);
+            font-weight: 750;
+            letter-spacing: 0.12em;
+            color: var(--gold);
+        }
+
+        .calendar-card {
+            flex: 0 0 158px;
+            min-height: 100px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            gap: 5px;
+            padding: 12px 16px;
+            border: 1px solid var(--button-border);
+            border-radius: 14px;
+            background: var(--surface);
+            color: var(--text);
+            box-shadow: 0 6px 20px var(--shadow);
+            border-top: 4px solid var(--accent);
+        }
+
+        .calendar-weekday {
+            color: var(--gold);
+            font-size: 12px;
+            font-weight: 800;
+            letter-spacing: 0.13em;
+            text-transform: uppercase;
+        }
+
+        .calendar-date-row {
+            display: flex;
+            align-items: center;
+            gap: 9px;
+        }
+
+        .calendar-day {
+            font-size: 42px;
+            font-weight: 800;
+            line-height: 0.95;
+            letter-spacing: -0.06em;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .calendar-month-year {
+            color: var(--muted);
+            font-size: 12px;
+            font-weight: 700;
+            line-height: 1.3;
+        }
+
+        .profile {
+            display: flex;
+            flex-direction: row;
+            flex-wrap: wrap;
+            justify-content: center;
+            align-items: center;
+            gap: 30px;
+            max-width: 850px;
+        }
+
+        .profile-photo-frame {
+            position: relative;
+            flex: 0 0 320px;
+            width: 320px;
+            max-width: 100%;
+            aspect-ratio: 3 / 4;
+            overflow: hidden;
+            border-radius: 14px;
+            background: var(--surface);
+            isolation: isolate;
+            border: 3px solid var(--frame);
+            box-shadow: 0 0 0 6px var(--button-bg), 0 0 0 7px var(--button-border), 0 12px 34px var(--shadow);
+        }
+
+        .profile-photo-layer {
+            position: absolute;
+            inset: 0;
+            display: block;
+            width: 100%;
+            height: 100%;
+            max-width: none;
+            object-fit: contain;
+            object-position: center;
+            image-rendering: auto;
+            backface-visibility: hidden;
+            transform: translateZ(0);
+            border-radius: 0;
+            opacity: 0;
+            transition: opacity 560ms cubic-bezier(0.22, 1, 0.36, 1);
+            will-change: opacity;
+        }
+
+        .profile-photo-active { opacity: 1; }
+        .profile-photo-next { opacity: 0; }
+
+        .darshan-launch:disabled {
+            opacity: 0.65;
+            cursor: default;
+            transform: none;
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .profile-photo-layer { transition-duration: 1ms; }
+        }
+
+        .profile .text {
+            flex-grow: 1;
+            flex-basis: 250px;
+        }
+
+        .profile-title {
+            margin: 0 0 10px;
+            color: var(--accent);
+            font-size: clamp(27px, 3.3vw, 36px);
+            line-height: 1.13;
+            font-weight: 800;
+            letter-spacing: -0.045em;
+        }
+
+        .profile-title span { display: block; }
+
+        .personal-greeting {
+            margin: 0;
+            color: var(--muted);
+            font-size: 17px;
+            font-weight: 600;
+        }
+
+        .buttons {
+            display: flex;
+            justify-content: space-around;
+            flex-wrap: wrap;
+            gap: 15px;
+            width: 100%;
+            max-width: 850px;
+        }
+
+        .buttons button {
+            flex-grow: 1;
+            padding: 14px 20px;
+            font: inherit;
+            font-size: 16px;
+            font-weight: 650;
+            color: var(--accent);
+            background: var(--button-bg);
+            border: 1px solid var(--button-border);
+            border-radius: 10px;
+            cursor: pointer;
+            box-shadow: 0 3px 12px var(--shadow);
+            transition: background-color 150ms ease, transform 150ms ease;
+        }
+        .buttons button:hover { background: var(--surface); transform: translateY(-1px); }
+
+        .answer {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 80px;
+            width: 100%;
+            max-width: 850px;
+            padding: 12px;
+            background: var(--answer-bg);
+            color: var(--text);
+            border: 1px solid var(--button-border);
+            border-left: 4px solid var(--frame);
+            border-right: 4px solid var(--frame);
+            border-radius: 12px;
+        }
+
+        .answer h2 { margin: 0; }
+
+
+        .darshan-launch {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 0 14px;
+            padding: 12px 17px;
+            border: 1px solid var(--saffron-2);
+            border-radius: 12px;
+            background: linear-gradient(180deg, var(--saffron-1), var(--saffron-2));
+            color: #fffaf0;
+            font: inherit;
+            font-size: 15px;
+            font-weight: 800;
+            letter-spacing: -0.01em;
+            cursor: pointer;
+            box-shadow: 0 6px 18px var(--shadow);
+        }
+        .darshan-launch:hover { transform: translateY(-1px); }
+        .profile img { transition: opacity 180ms ease; }
+        /* Today's Vachanamrut and Shikshapatri */
+        .teachings {
+            width: 100%;
+            max-width: 850px;
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 18px;
+        }
+        .teachings-heading {
+            grid-column: 1 / -1;
+            margin: 4px 0 -2px;
+            text-align: center;
+            color: var(--accent);
+            font-family: "Cormorant Garamond", Georgia, serif;
+            font-size: clamp(22px, 3vw, 28px);
+            font-weight: 600;
+            letter-spacing: 0.02em;
+        }
+        .teachings-heading .gu {
+            display: block;
+            font-family: "Noto Serif Gujarati", serif;
+            font-size: 0.72em;
+            font-weight: 400;
+            color: var(--gold);
+        }
+        .teaching-card {
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            padding: 22px 22px 18px;
+            background: var(--surface);
+            border: 1px solid var(--button-border);
+            border-radius: 16px;
+            box-shadow: inset 0 0 0 5px var(--surface), inset 0 0 0 6px var(--button-border), 0 8px 24px var(--shadow);
+        }
+        .teaching-card::before {
+            content: "";
+            position: absolute;
+            top: -1px; left: 22%; right: 22%;
+            height: 4px;
+            border-radius: 0 0 6px 6px;
+            background: linear-gradient(90deg, var(--saffron-1), var(--frame), var(--saffron-1));
+        }
+        .teaching-title {
+            margin: 4px 0 2px;
+            text-align: center;
+            font-family: "Noto Serif Gujarati", serif;
+            font-size: 21px;
+            font-weight: 600;
+            color: var(--accent);
+        }
+        .teaching-sub {
+            margin: 0 0 14px;
+            text-align: center;
+            font-size: 11px;
+            font-weight: 750;
+            letter-spacing: 0.16em;
+            text-transform: uppercase;
+            color: var(--gold);
+        }
+        .teaching-gu {
+            margin: 0;
+            font-family: "Noto Serif Gujarati", serif;
+            font-size: 18px;
+            line-height: 1.8;
+            color: var(--text);
+            text-align: center;
+        }
+        .teaching-divider {
+            margin: 12px auto;
+            color: var(--frame);
+            font-size: 12px;
+            line-height: 1;
+            text-align: center;
+            width: 70%;
+            background: linear-gradient(90deg, transparent, var(--frame) 35%, transparent 46%, transparent 54%, var(--frame) 65%, transparent) center / 100% 1px no-repeat;
+        }
+        .teaching-en {
+            margin: 0;
+            font-family: "Cormorant Garamond", Georgia, serif;
+            font-style: italic;
+            font-size: 20px;
+            font-weight: 500;
+            line-height: 1.45;
+            color: var(--text);
+            text-align: center;
+        }
+        .teaching-ref {
+            margin: auto 0 0;
+            padding-top: 14px;
+            text-align: center;
+            font-size: 13px;
+            font-weight: 700;
+            color: var(--muted);
+        }
+        .teaching-ref .gu { font-family: "Noto Serif Gujarati", serif; font-weight: 600; }
+
+        @media (max-width: 600px) {
+            body { padding: 16px 14px 26px; gap: 17px; }
+            .teachings { grid-template-columns: 1fr; }
+            .teaching-card { padding: 20px 16px 16px; }
+            .teaching-gu { font-size: 17px; }
+            .teaching-en { font-size: 19px; }
+            .profile { flex-direction: column; text-align: center; }
+            .profile-photo-frame { flex: 0 0 auto; width: 320px; }
+            .profile-title span { display: block; }
+            .time-calendar-row { gap: 10px; }
+            .digital-clock { gap: 6px; padding-bottom: 10px; }
+            #digitalClock { font-size: clamp(27px, 7vw, 42px); letter-spacing: 0.015em; }
+            .clock-period { font-size: 11px; }
+            .calendar-card { flex-basis: 104px; min-height: 78px; padding: 8px 9px; border-radius: 11px; }
+            .calendar-weekday { font-size: 9px; letter-spacing: 0.08em; }
+            .calendar-day { font-size: 32px; }
+            .calendar-month-year { font-size: 10px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="top-bar">
+        <button type="button" id="themeToggle" class="theme-toggle" aria-pressed="false">
+            <span id="themeIcon" aria-hidden="true">☾</span>
+            <span id="themeLabel">Dark mode</span>
+        </button>
+    </div>
+
+    <header class="welcome">
+        <h1>Jay Swaminarayan</h1>
+        <p id="timeGreeting">Good morning</p>
+    </header>
+
+    <div class="time-calendar-row">
+        <div class="digital-clock" aria-label="Current local time">
+            <time id="digitalClock">--:--:--</time>
+            <span id="clockPeriod" class="clock-period">AM</span>
+        </div>
+        <aside class="calendar-card" aria-label="Today's date">
+            <span class="calendar-weekday" id="calendarWeekday">Friday</span>
+            <div class="calendar-date-row">
+                <span class="calendar-day" id="calendarDay">27</span>
+                <span class="calendar-month-year" id="calendarMonthYear">November<br>2026</span>
+            </div>
+        </aside>
+    </div>
+
+    <div class="profile">
+        <div class="profile-photo-frame" id="profilePhotoFrame">
+            <img class="profile-photo-layer profile-photo-active" id="profileImage"
+                 src="images/darshan-01.webp" width="960" height="1280" decoding="async" alt="Ganshyam Maharaj, Gurukul Bangalore">
+            <img class="profile-photo-layer profile-photo-next" id="profileImageNext"
+                 alt="" aria-hidden="true">
+        </div>
+        <div class="text">
+            <button type="button" class="darshan-launch" id="darshanLaunch">Ganshyam Maharaj Darshans</button>
+            <h2 class="profile-title">
+                <span>Ganshyam Maharaj</span>
+                <span>Gurukul Bangalore</span>
+            </h2>
+            <p id="greeting" class="personal-greeting"></p>
+        </div>
+    </div>
+
+    <section class="teachings" aria-labelledby="teachingsHeading">
+        <h2 class="teachings-heading" id="teachingsHeading">
+            <span class="gu" lang="gu">આજનો સંદેશ</span>
+            Today's Teachings
+        </h2>
+        <article class="teaching-card" aria-labelledby="vachTitle">
+            <h3 class="teaching-title" id="vachTitle" lang="gu">॥ વચનામૃત ॥</h3>
+            <p class="teaching-sub">Vachanamrut of the day</p>
+            <p class="teaching-gu" id="vachGu" lang="gu"></p>
+            <div class="teaching-divider" aria-hidden="true">✦</div>
+            <p class="teaching-en" id="vachEn"></p>
+            <p class="teaching-ref" id="vachRef"></p>
+        </article>
+        <article class="teaching-card" aria-labelledby="shikTitle">
+            <h3 class="teaching-title" id="shikTitle" lang="gu">॥ શિક્ષાપત્રી ॥</h3>
+            <p class="teaching-sub">Shikshapatri verse of the day</p>
+            <p class="teaching-gu" id="shikGu" lang="gu"></p>
+            <div class="teaching-divider" aria-hidden="true">✦</div>
+            <p class="teaching-en" id="shikEn"></p>
+            <p class="teaching-ref" id="shikRef"></p>
+        </article>
+    </section>
+
+    <div class="buttons">
+        <button id="myButton">Your good name?</button>
+        <button id="fortuneButton">Show me a quality of Gurukul</button>
+    </div>
+
+    <div class="answer">
+        <h2 id="fortune"></h2>
+    </div>
+
+
+<script>
+// Live clock and greeting use the visitor's local device time.
+const digitalClock = document.getElementById("digitalClock");
+const clockPeriod = document.getElementById("clockPeriod");
+const timeGreeting = document.getElementById("timeGreeting");
+const calendarWeekday = document.getElementById("calendarWeekday");
+const calendarDay = document.getElementById("calendarDay");
+const calendarMonthYear = document.getElementById("calendarMonthYear");
+
+function updateClockAndGreeting() {
+    const now = new Date();
+    calendarWeekday.textContent = new Intl.DateTimeFormat(undefined, { weekday: "long" }).format(now);
+    calendarDay.textContent = new Intl.DateTimeFormat(undefined, { day: "2-digit" }).format(now);
+    calendarMonthYear.innerHTML = new Intl.DateTimeFormat(undefined, { month: "long" }).format(now) + "<br>" +
+        new Intl.DateTimeFormat(undefined, { year: "numeric" }).format(now);
+    const parts = new Intl.DateTimeFormat("en-US", {
+        hour: "2-digit",
+        minute: "2-digit",
+        second: "2-digit",
+        hour12: true
+    }).formatToParts(now);
+    const part = (type) => parts.find((item) => item.type === type)?.value ?? "00";
+
+    digitalClock.textContent = `${part("hour")}:${part("minute")}:${part("second")}`;
+    clockPeriod.textContent = part("dayPeriod").toUpperCase();
+    digitalClock.dateTime = now.toISOString();
+
+    const hour = now.getHours();
+    let greeting;
+    if (hour >= 5 && hour < 12) {
+        greeting = "Good morning";
+    } else if (hour >= 12 && hour < 17) {
+        greeting = "Good afternoon";
+    } else {
+        greeting = "Good evening";
+    }
+    timeGreeting.textContent = greeting;
+}
+
+updateClockAndGreeting();
+setInterval(updateClockAndGreeting, 1000);
+
+// Light and dark mode. Keep the visitor's choice on this device.
+const themeToggle = document.getElementById("themeToggle");
+const themeIcon = document.getElementById("themeIcon");
+const themeLabel = document.getElementById("themeLabel");
+
+function applyTheme(theme) {
+    const isDark = theme === "dark";
+    document.body.classList.toggle("dark-mode", isDark);
+    themeToggle.setAttribute("aria-pressed", String(isDark));
+    themeIcon.textContent = isDark ? "☀" : "☾";
+    themeLabel.textContent = isDark ? "Light mode" : "Dark mode";
+    paintFortune();
+}
+
+let savedTheme = "light";
+try {
+    const storedTheme = localStorage.getItem("gurukul-theme");
+    if (storedTheme === "dark" || storedTheme === "light") {
+        savedTheme = storedTheme;
+    }
+} catch (error) {
+    // The page still works when browser storage is unavailable.
+}
+applyTheme(savedTheme);
+
+themeToggle.addEventListener("click", function () {
+    const nextTheme = document.body.classList.contains("dark-mode") ? "light" : "dark";
+    applyTheme(nextTheme);
+    try {
+        localStorage.setItem("gurukul-theme", nextTheme);
+    } catch (error) {
+        // Theme switching remains available for this page session.
+    }
+});
+
+// Ask for the visitor's good name and share a blessing.
+const button = document.getElementById("myButton");
+const greeting = document.getElementById("greeting");
+
+button.addEventListener("click", function () {
+    const name = prompt("May I know your good name?");
+    if (name && name.trim()) {
+        greeting.textContent = "Hello, " + name.trim() +
+            "! May Ganshyam Maharaj shower His blessings on you.";
+    }
+});
+
+// Gurukul values each have their own heart colour, inspired by the
+// distinct coloured hearts in Undertale.
+// Each value has a bright shade for dark mode and a deeper shade of the
+// same colour so it stays readable on the light ivory background.
+const values = [
+    { name: "Courage", color: "#ff9f43", lightColor: "#c25e00" },
+    { name: "Honesty", color: "#55aaff", lightColor: "#1f63b8" },
+    { name: "Seva (selfless service)", color: "#45d483", lightColor: "#1c7f45" },
+    { name: "Discipline", color: "#b58aff", lightColor: "#6d3fc4" },
+    { name: "Humility", color: "#4dd9e8", lightColor: "#0b7a87" },
+    { name: "Respect for teachers and elders", color: "#ffd447", lightColor: "#9a6b00" },
+    { name: "Gratitude", color: "#ff78b7", lightColor: "#c22c74" }
+];
+
+const fortuneButton = document.getElementById("fortuneButton");
+const fortune = document.getElementById("fortune");
+
+fortuneButton.addEventListener("click", function () {
+    const value = values[Math.floor(Math.random() * values.length)];
+    fortune.dataset.value = values.indexOf(value);
+    paintFortune();
+});
+
+function paintFortune() {
+    const fortune = document.getElementById("fortune");
+    if (!fortune || fortune.dataset.value === undefined) return;
+    const value = values[Number(fortune.dataset.value)];
+    const shade = document.body.classList.contains("dark-mode") ? value.color : value.lightColor;
+    fortune.innerHTML = '<span aria-hidden="true" style="color:' + shade +
+        '; font-size:1.25em; margin-right:.35em;">♥</span>' +
+        '<span style="color:' + shade + '">' + value.name + '</span>';
+}
+
+// Darshan gallery: eight darshan photos supplied by the site owner,
+// resized for the web (960x1280). Each source photo is kept, not AI recreated.
+const darshanPhotos = ["images/darshan-01.webp", "images/darshan-02.webp", "images/darshan-03.webp", "images/darshan-04.webp", "images/darshan-05.webp", "images/darshan-06.webp", "images/darshan-07.webp", "images/darshan-08.webp"];
+
+// Each click changes the main profile photo to the next darshan.
+// After the last photo it returns to the first.
+const profileImage = document.getElementById("profileImage");
+const profileImageNext = document.getElementById("profileImageNext");
+const darshanLaunch = document.getElementById("darshanLaunch");
+let currentDarshan = 0;
+let activePhotoLayer = profileImage;
+let photoChangeInProgress = false;
+
+darshanLaunch.addEventListener("click", function () {
+    if (photoChangeInProgress) return;
+
+    const nextDarshan = (currentDarshan + 1) % darshanPhotos.length;
+    const incomingLayer = activePhotoLayer === profileImage
+        ? profileImageNext
+        : profileImage;
+    const outgoingLayer = activePhotoLayer;
+
+    photoChangeInProgress = true;
+    darshanLaunch.disabled = true;
+    incomingLayer.style.opacity = "0";
+    incomingLayer.onload = function () {
+        incomingLayer.onload = null;
+        incomingLayer.alt = "Ganshyam Maharaj darshan " + (nextDarshan + 1);
+
+        // Wait for the browser to paint the fully loaded image before fading.
+        window.requestAnimationFrame(function () {
+            window.requestAnimationFrame(function () {
+                incomingLayer.style.opacity = "1";
+                outgoingLayer.style.opacity = "0";
+            });
+        });
+
+        const finishSwap = function (event) {
+            if (event.propertyName !== "opacity") return;
+            outgoingLayer.removeEventListener("transitionend", finishSwap);
+            outgoingLayer.removeAttribute("src");
+            outgoingLayer.alt = "";
+            activePhotoLayer = incomingLayer;
+            currentDarshan = nextDarshan;
+            photoChangeInProgress = false;
+            darshanLaunch.disabled = false;
+        };
+        outgoingLayer.addEventListener("transitionend", finishSwap);
+    };
+
+    incomingLayer.onerror = function () {
+        incomingLayer.onload = null;
+        incomingLayer.onerror = null;
+        photoChangeInProgress = false;
+        darshanLaunch.disabled = false;
+        console.error("Could not load the selected darshan photo.");
+    };
+
+    incomingLayer.src = darshanPhotos[nextDarshan];
+});
+
+// Daily teachings: one Vachanamrut passage and one Shikshapatri verse per day,
+// in Gujarati and English. A new pair is shown each day (local date) and the
+// list of 31 repeats.
+// Sources: Vachanamrut (Gujarati and English) from anirdesh.com;
+// Shikshapatri Gujarati (Arthadipika) and English from Shree Swaminarayan
+// Mandir Bhuj (swaminarayan.faith). Text is quoted, not re-translated.
+const dailyTeachings = {"vachanamrut": [{"ref": "Gadhada I-1", "gu": "ભગવાનના સ્વરૂપમાં મનની અખંડ વૃત્તિ રાખવી તેથી કોઈ સાધન કઠણ નથી.", "en": "There is no spiritual endeavor more difficult than to continuously engage one’s mind on the form of God.", "guRef": "ગઢડા પ્રથમ ૧", "guTitle": "અખંડ વૃત્તિનું"}, {"ref": "Gadhada I-6", "gu": "આ સત્સંગમાં જે વિવેકી છે તે તો દિવસે દિવસે પોતાને વિષે અવગુણને દેખે છે અને ભગવાન અને ભગવાનના ભક્તને વિષે ગુણને દેખે છે…", "en": "In this Satsang fellowship, a person who is wise increasingly finds flaws within himself and perceives virtues in God and His devotees.", "guRef": "ગઢડા પ્રથમ ૬", "guTitle": "વિવેકી-અવિવેકીનું"}, {"ref": "Gadhada I-17", "gu": "માટે હવે આજ દિનથી આપણા સત્સંગમાં કોઈ પણ એવી હિંમત્યરહિત વાત કરશો નહીં, સદા હિંમત્ય સહિત જ વાત કરજ્યો.", "en": "Therefore, from this day onwards, no one in our Satsang fellowship should utter such discouraging words. Instead, always speak courageously.", "guRef": "ગઢડા પ્રથમ ૧૭", "guTitle": "સત્સંગમાં કુસંગનું, મોળી વાત ન કર્યાનું"}, {"ref": "Gadhada I-23", "gu": "તેમ ખાતાં, પીતાં, હાલતાં, ચાલતાં તથા શુભ ક્રિયાને વિષે તથા અશુભ ક્રિયાને વિષે સર્વ કાળે ભગવાનમાં અખંડ વૃત્તિ રાખવી.", "en": "Therefore, while eating, drinking, walking, engaging in any activity whatsoever - whether it be pure or impure - in fact, at all times, one should constantly keep one’s vrutti on God.", "guRef": "ગઢડા પ્રથમ ૨૩", "guTitle": "પાણીનો ઘડો ઢોળ્યાનું, સ્થિતિમાં રહેવાનું"}, {"ref": "Gadhada I-28", "gu": "દિવસે દિવસે સત્સંગીમાત્રનો હૈયામાં ગુણ જ આવે અને સર્વ હરિભક્તને મોટા સમજે ને પોતાને ન્યૂન સમજે…", "en": "Day by day, he sees only virtues in all of the satsangis. He views all devotees as superior to himself and considers himself to be insignificant.", "guRef": "ગઢડા પ્રથમ ૨૮", "guTitle": "અર્ધબળ્યા કાષ્ઠનું, વધવાઘટવાનું"}, {"ref": "Gadhada I-31", "gu": "મોટ્યપ તો પ્રત્યક્ષ ભગવાનના નિશ્ચયે કરીને તથા તે ભગવાનની આજ્ઞાને વિષે વર્તવે કરીને છે.", "en": "Greatness is due to one’s faith in the manifest form of God and the observance of His commands.", "guRef": "ગઢડા પ્રથમ ૩૧", "guTitle": "નિશ્ચય વડે મોટ્યપનું"}, {"ref": "Gadhada I-44", "gu": "સ્નેહ તો એનું નામ જે, ‘ભગવાનની મૂર્તિની અખંડ સ્મૃતિ રહે,’ એનું નામ સ્નેહ કહીએ.", "en": "In actual fact, affection is constantly remembering God’s form. That is called affection.", "guRef": "ગઢડા પ્રથમ ૪૪", "guTitle": "બળબળતા ડામનું, ડગલાનું"}, {"ref": "Gadhada I-56", "gu": "જેમ બાળક હોય તે દિવસ કાંઈ માનનો ઘાટ-સંકલ્પ હોય નહીં, તેમ જ સાધુને તો ગમે તેટલી પૂજા-પ્રતિષ્ઠા થતી હોય પણ બાળકની પેઠે માનરહિત વર્તવું.", "en": "Moreover, just as an infant never has any feelings of vanity, in the same manner, no matter how much praise or esteem he encounters, a sādhu should always behave without vanity - just like an infant.", "guRef": "ગઢડા પ્રથમ ૫૬", "guTitle": "પોલા પાણાનું"}, {"ref": "Gadhada I-74", "gu": "માટે સૂકું પાનડું જેમ વાયુને આધારે ફરે તેમ એ ભગવાનને આધીન રહીને આનંદમાં એ પરમેશ્વરનું ભજન કરવું અને કોઈ જાતનો મનમાં ઉદ્વેગ આવવા દેવો નહીં.", "en": "So, just as a dry leaf is blown in the air according to the direction of the wind, we should also remain dependent on Him and joyfully worship God, not allowing any frustration to enter our minds.", "guRef": "ગઢડા પ્રથમ ૭૪", "guTitle": "સમજણ આપત્કાળે કળાય છે"}, {"ref": "Gadhada I-78", "gu": "…ભગવાન જેમ કહે તેમ કરવું; એ જ ભગવાનને રાજી થયાનું સાધન છે.", "en": "In fact, to do exactly as God commands is the only means to please God.", "guRef": "ગઢડા પ્રથમ ૭૮", "guTitle": "દેશકાળાદિકના પ્રધાનપણાનું"}, {"ref": "Sarangpur-1", "gu": "…ભગવાનનું જે એક નિમિષમાત્રનું દર્શન તે ઉપર અનંત કોટિ બ્રહ્માંડનાં જે વિષયસુખ છે તે સર્વેને વારીફેરીને નાંખી દેઈએ…", "en": "I would discard all of the pleasures of the vishays of countless millions of brahmānds just for one second’s darshan of that God.", "guRef": "સારંગપુર ૧", "guTitle": "મન જીત્યાનું"}, {"ref": "Sarangpur-18", "gu": "એવી રીતે જે સત્સંગ કરીને પોતાની જો તપાસ કરતો રહે, તો તેના જે જે સ્વભાવ હોય તે સર્વે નાશ પામી જાય છે.", "en": "Thus, any swabhāv which one may have can be eradicated if one continuously examines oneself while doing satsang.", "guRef": "સારંગપુર ૧૮", "guTitle": "ખારભૂમિનું"}, {"ref": "Kariyani-11", "gu": "માટે હેતનું એ જ રૂપ છે જે, ‘જેને જે સાથે હેત હોય તે તેની મરજી પ્રમાણે રહે.’", "en": "Therefore, the characteristic of affection is exactly this: One who has true affection for a person acts according to the person’s wishes.", "guRef": "કારિયાણી ૧૧", "guTitle": "પ્રેમના લક્ષણનું"}, {"ref": "Loya-4", "gu": "માટે ભગવાનના ભક્તને તો સદા અતિ પ્રસન્ન રહેવું અને પ્રસન્ન મને કરીને ભગવાનનું ભજન કરવું, પણ ગમે તેવો ભૂંડો દેશકાળ હોય તો પણ હૈયામાં લેશમાત્ર મૂંઝવણ આવવા દેવી નહીં.", "en": "Therefore, a devotee of God should remain ever joyful and should worship God with a cheerful mind. Moreover, however adverse his circumstances may be, he should not allow even the slightest trace of depression to enter his heart.", "guRef": "લોયા ૪", "guTitle": "ભગવાનમાં કુતર્ક થાય તો માયાને તર્યા ન કહેવાય"}, {"ref": "Loya-6", "gu": "જો દેહાભિમાનરૂપ દોષ છે તો તેમાં સર્વે દોષ રહ્યા છે ને તેનો ત્યાગ કરે તો સર્વે દોષનો ત્યાગ થઈ જાય છે.", "en": "All flaws reside in the flaw of identifying one’s self with the body. If that is abandoned, all flaws are abandoned.", "guRef": "લોયા ૬", "guTitle": "સંગશુદ્ધિનું"}, {"ref": "Loya-16", "gu": "માટે માહાત્મ્ય સમજે ત્યારે માન જાય છે, પણ માહાત્મ્ય સમજ્યા વિના તો માન જતું નથી…", "en": "Thus, egotism is eradicated when one realizes the greatness of God, but without understanding the greatness of God, egotism simply cannot be eradicated.", "guRef": "લોયા ૧૬", "guTitle": "વાસના કુંઠિત અને નિર્મૂળ થયાનું"}, {"ref": "Panchala-3", "gu": "જે પોતામાં તો કોઈ વારે અવગુણ પરઠે નહીં ને ગુણ જ પરઠે તેને મૂર્ખ કહીએ અને પોતામાં અવગુણ પરઠે તેને બુદ્ધિવાળો કહીએ.", "en": "On the other hand, a person who never sees his own flaws and perceives only his own virtues should be known as a fool. However, one who acknowledges his own drawbacks should be known to be intelligent.", "guRef": "પંચાળા ૩", "guTitle": "મુનિબાવાનું, મોક્ષના કામમાં આવે તેને બુદ્ધિ કહિએ, તેનું"}, {"ref": "Panchala-5", "gu": "ભગવાન ને ભગવાનના સંતની આગળ તો જે માન રાખવું તે સારું નથી ને તેની આગળ તો માનને મૂકીને દાસાનુદાસ થઈને નિર્માનીપણે વર્તવું તે જ રૂડું છે.", "en": "…it is not appropriate to be conceited before God or His Sant. Before them, putting conceit aside, behaving as a servant of servants and becoming humble is the only appropriate behavior.", "guRef": "પંચાળા ૫", "guTitle": "માનીપણું ને નિર્માનીપણું ક્યાં સારું?"}, {"ref": "Gadhada II-6", "gu": "પોતાને ચિત્ત થકી જુદો જાણીને ભગવાનનું ભજન કરવું અને સદા આનંદમાં રહેવું.", "en": "Instead, one should realize oneself to be distinct from one’s chitt, engage in the worship of God and always remain joyful.", "guRef": "ગઢડા મધ્ય ૬", "guTitle": "હૂંડીનું, ચિત્તના સ્વભાવનું"}, {"ref": "Gadhada II-26", "gu": "માટે ભગવાનનો ભક્ત હોય તેને તો સર્વે સત્સંગીનો ગુણ જ લેવો ને પોતાનો તો અવગુણ જ લેવો.", "en": "Hence, a devotee of God should see only virtues in all satsangis and should find only flaws in himself.", "guRef": "ગઢડા મધ્ય ૨૬", "guTitle": "ભક્તિમાં અંતરાય કરતાં આત્મજ્ઞાનાદિકને પાછાં પાડવાનું"}, {"ref": "Gadhada II-28", "gu": "…જીવને ભગવાનને રાજી કર્યાનો ઉપાય તો મન-કર્મ-વચને ભગવાનના ભક્તની સેવા કરવી એ જ છે…", "en": "In fact, the only method for a person to please God is to serve devotees of God by thought, word and deed.", "guRef": "ગઢડા મધ્ય ૨૮", "guTitle": "જીવનદોરીનું, દયાળુ પ્રકૃતિનું"}, {"ref": "Gadhada II-33", "gu": "મનુષ્ય દેહે કરીને ન થાય એવું શું છે? જે નિત્યે અભ્યાસ રાખીને કરે તે થાય છે.", "en": "After all, what is impossible to achieve with this human body? That which is practiced regularly can definitely be achieved.", "guRef": "ગઢડા મધ્ય ૩૩", "guTitle": "નિષ્કામી વર્તમાનનું"}, {"ref": "Gadhada II-36", "gu": "ભગવાન વિના બીજે ઠેકાણે જે હેત રહે છે તે જ માયા છે.", "en": "Affection for anything other than God is itself māyā.", "guRef": "ગઢડા મધ્ય ૩૬", "guTitle": "અખંડ વૃત્તિના ચાર ઉપાયનું"}, {"ref": "Gadhada II-48", "gu": "…જેના અંતરમાં અખંડ ભગવાનનું ચિંતવન થયા કરે એથી ઉપરાંત મનુષ્ય દેહનો બીજો લાભ નથી.", "en": "Thus, there is no greater advantage of possessing this human body than being able to constantly contemplate upon God in one’s heart", "guRef": "ગઢડા મધ્ય ૪૮", "guTitle": "‘વંદું’ના કીર્તનનું, સંતના મધ્યમાં જન્મ ધરવાનું"}, {"ref": "Gadhada II-56", "gu": "સર્વે સદ્‌ગ્રંથનું પણ એ જ રહસ્ય છે જે, ભગવાન છે એ જ પરમ સુખદાયક છે ને પરમ સાર વસ્તુ છે.", "en": "In fact, the essence of all scriptures is simply this: God is the sole source of eternal bliss and the supreme essence of everything.", "guRef": "ગઢડા મધ્ય ૫૬", "guTitle": "કસુંબલ વસ્ત્રનું"}, {"ref": "Vartal-16", "gu": "અમારે પણ ભગવાનના ભજનનું સુખ તે જ સુખ જણાય છે; બીજું સર્વે દુઃખરૂપ જણાય છે.", "en": "Even I feel that the bliss of worshipping God is the only real bliss - everything else seems to be full of misery.", "guRef": "વરતાલ ૧૬", "guTitle": "મોટા માણસ સાથે બને નહીં"}, {"ref": "Gadhada III-7", "gu": "જેમ વજ્રની પૃથ્વી હોય તેમાં વજ્રની ખીલી ચોડી હોય તે કોઈ રીતે ઊખડે નહીં, તેમ ભગવાનનાં ચરણારવિંદને વિષે પોતાના મનને દૃઢ રાખવું.", "en": "Just as an iron nail that is firmly affixed to an iron surface can never be separated, similarly, one’s mind should be fixed firmly at the holy feet of God.", "guRef": "ગઢડા અંત્ય ૭", "guTitle": "વજ્રની ખીલીનું"}, {"ref": "Gadhada III-21", "gu": "મિત્ર પણ તેને જ જાણવો જે, ‘પોતાના હિતની વાત હોય તે દુઃખ લગાડીને પણ કહે.’", "en": "After all, a true friend is he who tells us that which is of benefit to us, even if it may appear to hurt.", "guRef": "ગઢડા અંત્ય ૨૧", "guTitle": "સોનાના દોરાનું, ધર્મમાં ભક્તિ સરખી ગૌરવતાનું"}, {"ref": "Gadhada III-25", "gu": "ગરીબ હોય ને શ્રદ્ધા સહિત જળ, પત્ર, ફળ, ફૂલ ભગવાનને અર્પણ કરે તો એટલામાં પણ રાજી થાય…", "en": "Someone may be poor, but if he offers water, leaves, fruits and flowers to God with shraddhā, that is enough to please Him.", "guRef": "ગઢડા અંત્ય ૨૫", "guTitle": "શ્રીજીની પ્રસન્નતાનું, ખરા ભક્તનું"}, {"ref": "Gadhada III-30", "gu": "…મરી તો સર્વેને જવું છે પણ આવી રીતે ભક્તિ કરવી એ જ જીવ્યાનો મોટો લાભ છે…", "en": "In fact, I feel, ‘Everyone must die someday, but to perform bhakti in this manner is the only great benefit of living.’", "guRef": "ગઢડા અંત્ય ૩૦", "guTitle": "પાંચ વાર્તાના અનુસંધાનનું"}, {"ref": "Jetalpur-3", "gu": "અમે તો કોઈનો અવગુણ લેતા જ નથી અને અમારો સ્વભાવ તે તો સદા ગુણગ્રાહક જ છે.", "en": "However, I Myself do not look at anyone’s flaws. In fact, My nature is such that I always look at people’s virtues only.", "guRef": "જેતલપુર ૩", "guTitle": "દુષ્ટ વાસના ટાળવાનો ઉપાય"}], "shikshapatri": [{"ref": "Shlok 1", "gu": "જેના ડાબા પડખામાં રાધિકાજી રહ્યાં છે, અને જેના વક્ષઃસ્થળને વિષે લક્ષ્મીજી રહ્યાં છે, અને વૃન્દાવનમાં વિહાર કરનારા એવા શ્રીકૃષ્ણનું હું હૃદયમાં ધ્યાન કરૂં છું.", "en": "I meditate, within my heart, upon Lord Shree Krishna, whose left Radha is standing by, on whose right chest resides Lakshmi and who enjoyed his own divine sports at Brindavana (with Radha and Lakshmi)", "guRef": "શ્લોક ૧"}, {"ref": "Shlok 7", "gu": "અને હેતુએ સહિત આ શિક્ષાપત્રીનો લેખ સર્વે ભક્તોએ એકાગ્ર મન વડે ધારણ કરવો, અને આ શિક્ષાપત્રીનો જે લેખ છે, તે સર્વે જીવોનું હિતને કરનારો છે.", "en": "All my disciples shall study with full concentration of mind, this SHIKSHAPATRI which is written with a definite purpose of doing good to all living beings.", "guRef": "શ્લોક ૭"}, {"ref": "Shlok 11", "gu": "અને અમારા આશ્રિતો હોય તેમણે, કોઇપણ જીવપ્રાણીમાત્રની હિંસા ન કરવી; અને જાણી જોઇને તો ઝીણા એવા જૂ, માંકડ, ચાંચડ ઇત્યાદિક જીવની પણ હિંસા ક્યારેય કરવી નહિ.", "en": "My disciples shall never kill or harm deliberately any living being in this world though they are negligible tiny insects such as lice and bugs.", "guRef": "શ્લોક ૧૧"}, {"ref": "Shlok 12", "gu": "મારા આશ્રિત હોય તેમણે દેવતા અને પિતૃઓના યજ્ઞને માટે પણ બકરા, મૃગલા, સસલા આદિક જીવની હિંસા કરવી નહિ. કારણ કે શાસ્ત્રોમાં અહિંસા છે એજ મોટામાં મોટો ધર્મ કહ્યો છે.", "en": "None of my follower shall kill or harm goats or other animals even for the sacrificial ceremonies to propitiate a deity of manes (Spirits of fore fathers) because the Shastras assert that non-violence alone is the best form of Dharma", "guRef": "શ્લોક ૧૨"}, {"ref": "Shlok 15", "gu": "અને વળી મારા આશ્રિતોએ યજ્ઞ કરતાં બાકી રહેલા માંસનું પણ ભક્ષણ કરવું નહિ, અને દેવને નિવેદન કરેલું એવું સુરા હોય કે મદ્ય હોય તેનું પણ પાન કરવું નહિ.", "en": "Flesh in any form shall not be eaten even though it is a remnant of offering in a sacrifice, and liquor or alcohol shall not be taken, though it is offered to a deity.", "guRef": "શ્લોક ૧૫"}, {"ref": "Shlok 17", "gu": "અને વળી મારા આશ્રિતો હોય તેમણે, ધર્મકાર્ય કરવાને અર્થે પણ ચોરીનું કર્મ ન કરવું, અને ધણીયાતી જે કાષ્ટ પુષ્પાદિક વસ્તુ, તે તેના ધણીની આજ્ઞા વિના લેવી નહિ.", "en": "One shall not steal other’s property even for religious or benevolent purposes; and shall not take even a small stick or flowers etc. (even for offering to deities) without the permission of the owner.", "guRef": "શ્લોક ૧૭"}, {"ref": "Shlok 18", "gu": "અને અમારા આશ્રિત પુરૂષો તથા સ્ત્રીઓ હોય, તેમણે વ્યભિચાર ક્યારેય પણ કરવો નહિ. અને જુગાર આદિક વ્યસનોનો ત્યાગ કરી દેવો; અને ભાંગ, ગાંજો, અફીણ આદિક કેફ કરનારી વસ્તુનું ક્યારેય પણ ભક્ષણ કરવું નહિ.", "en": "My followers, male or female shall not commit adultery. They shall not take to gambling or other games with stakes. Also they shall not consume intoxicants such as hashish.", "guRef": "શ્લોક ૧૮"}, {"ref": "Shlok 20", "gu": "અને વળી મારા આશ્રિતોએ પોતાના સ્વાર્થની સિદ્ધિને અર્થે પણ કોઇના ઉપર મિથ્યા અપવાદ આરોપણ કરવો નહિ. અને અપશબ્દો ક્યારેય પણ બોલવા નહિ.", "en": "None shall ever impute false charges to anybody, even for the sake of self interest, and nor at any time shall use abusive and indecent words.", "guRef": "શ્લોક ૨૦"}, {"ref": "Shlok 23", "gu": "અને વળી મારા આશ્રિત હોય તેમણે, માર્ગને વિષે ચાલતાં શિવાલયાદિક જે દેવમંદિર આવે, તેને જોઇને નમસ્કાર કરવો. અને મંદિરમાં પધરાવેલા જે દેવ હોય તેનું આદર થકી દર્શન કરવું.", "en": "When my followers see temples of Lord Shiva or other deities, on the way, they shall bow down with reverence and have “Darshan” of them.", "guRef": "શ્લોક ૨૩"}, {"ref": "Shlok 30", "gu": "અને વળી અમારા આશ્રિતો હોય તેમણે, ગાળ્યા વિનાનું જળ તથા દૂધ પીવું નહિ; અને જે જળને વિષે સૂક્ષ્મ જીવો ઘણાક હોય, એવા જળે કરીને સ્નાનાદિક ક્રિયા કરવી નહિ.", "en": "None shall ever take water or milk unfiltered and use impure or contaminated water for bathing or any other purpose.", "guRef": "શ્લોક ૩૦"}, {"ref": "Shlok 35", "gu": "અને મારા આશ્રિતો હોય તેમણે, ગુરૂઓનું અપમાન કરવું નહિ, તથા જે અતિશય શ્રેષ્ઠ મનુષ્ય હોય, તથા લોકને વિષે પ્રતિષ્ઠિત મનુષ્યો હોય, તથા જે વિદ્વાન મનુષ્યો હોય, અને જે શસ્ત્રધારી મનુષ્યો હોય, તે સર્વેનું અપમાન કરવું નહિ.", "en": "None shall show disrespect to the preceptors, superiors, the popular persons, scholars and to those armed with weapons.", "guRef": "શ્લોક ૩૫"}, {"ref": "Shlok 36", "gu": "અને મારા આશ્રિતો હોય, તેમણે વિચાર્યા વિના કોઇપણ કાર્ય તત્કાળ કરવું નહિ. અને ધર્મ સંબંધી જે કાર્ય, તે તો તત્કાળ કરવું. પોતે જે વિદ્યા ભણ્યા હોઇએ તે બીજાને ભણાવવી અને નિત્ય પ્રત્યે સાધુનો સમાગમ કરવો.", "en": "Nothing shall be done in haste (without thinking over it). But (Dharma) virtuous deeds shall be done without hesitation, and one shall impart his knowledge to others. Everyone shall associate himself always with the men of good conduct and characters.", "guRef": "શ્લોક ૩૬"}, {"ref": "Shlok 37", "gu": "અને અમારા આશ્રિતો હોય તેમણે, ગુરૂ, દેવ અને રાજાનાં દર્શનાર્થે ખાલી હાથે જવું નહિ, અને કોઇનો વિશ્વાસઘાત કરવો નહિ; તથા પોતાને મુખે કરીને પોતાની પ્રશંસા કરવી નહિ.", "en": "None shall go with empty hands to a preceptor, deity or to ruler (Some gift should be taken with, to offer them.) And none shall commit a breach of trust and never indulge in self-praise.", "guRef": "શ્લોક ૩૭"}, {"ref": "Shlok 47", "gu": "અને મારા આશ્રિતો હોય તેમણે, નારાયણ અને શિવજી આ બન્નેનું એકાત્મપણું જ જાણવું, કારણ કે વેદને વિષે બેયનું બ્રહ્મરૂપે કરીને પ્રતિપાદન કર્યું છે.", "en": "Shree Narayana and Lord Shiva shall be looked upon as the same and one identity as the Veda proclaim both of them as Brahman.", "guRef": "શ્લોક ૪૭"}, {"ref": "Shlok 58", "gu": "ત્યારપછી આત્મનિવેદી ભક્તજનો હોય તેમણે, ભગવાનને નૈવેદ્ય કરીને ભગવાનની પ્રસાદીનું અન્ન જમવું. અને હમેશાં પ્રીતિ વડે આત્મનિવેદી ભક્તોએ ભગવાનની સેવા પરાયણ થવું.", "en": "After that, they shall offer food to the icon of Shree Krishna (Place the food before the idol) and take only that food that is offered to him. Thus they shall lead a life always with the contentment and with the aim of dedicated service to God", "guRef": "શ્લોક ૫૮"}, {"ref": "Shlok 63", "gu": "સર્વે મારા આશ્રિતો હોય તેમણે, પ્રતિદિન સાયંકાળે ભગવાનના મંદિરમાં જવું, અને મંદિરમાં જઇને રાધિકાના પતિ એવા જે શ્રીકૃષ્ણ ભગવાન તેનું ઉંચે સ્વરે નામ કીર્તન કરવું.", "en": "All my followers shall go to the temple of Shree Krishna every evening and sing and chant the names of Shree Krishna loudly.", "guRef": "શ્લોક ૬૩"}, {"ref": "Shlok 64", "gu": "સર્વે મારા આશ્રિતો હોય તેમણે, પ્રતિદિન નામકીર્તન કર્યા પછી ભગવાનની કથા અને વાર્તા પરમ આદર થકી કરવી અને સાંભળવી. તેવી જ રીતે ઉત્સવને દિવસે વાજિંત્રે સહિત ભગવાનનાં કીર્તનો કરવાં.", "en": "They shall narrate or listen to the divine stories of Shree Krishna with great reverence and on festival days, they shall sing songs in praise of him accompanied by musical instruments.", "guRef": "શ્લોક ૬૪"}, {"ref": "Shlok 69", "gu": "વિનયથી યુક્ત મારા આશ્રિતો હોય તેમણે, ગુરૂ, રાજા, અતિવૃદ્ધ, ત્યાગી સાધુ, વિદ્વાન અને તપસ્વી આ છ જણા આવે ત્યારે સન્મુખ ઉઠવું, આસન આપવું તથા મધુર વચને બોલાવવા ઇત્યાદિકે કરીને એમનું સન્માન કરવું.", "en": "My followers shall honour and pay respects with humility by rising from their seat and offering proper seat, water etc. to the visiting elders such as teacher, king, old man, recluse, scholar and hermit.", "guRef": "શ્લોક ૬૯"}, {"ref": "Shlok 79", "gu": "મારા આશ્રિતો હોય તેમણે, સર્વે એકાદશીઓનું વ્રત આદર થકી કરવું. અને જન્માષ્ટમી આદિક ભગવાનના જન્મદિવસોનું વ્રત પણ આદર પૂર્વક કરવું. તથા શિવરાત્રીનું વ્રત પણ આદરપૂર્વક કરવું. અને એ વ્રતોને દિવસે મોટા ઉત્સવો કરવા.", "en": "They shall earnestly observe fast on all the EKADASHI days (the eleventh day of every lunar half month), JANMASHTAMI (birthday of Shree Krishna) and Shivratri. They shall also celebrate these days with great festivity.", "guRef": "શ્લોક ૭૯"}, {"ref": "Shlok 83", "gu": "સર્વે મારા આશ્રિતો હોય તેમણે, દ્વારિકા આદિક તીર્થોની યાત્રા પોતાના સામર્થ્ય પ્રમાણે અને શાસ્ત્રના વિધિ પ્રમાણે કરવી. અને વળી પોતાના સામર્થ્ય પ્રમાણે દીનજનોને વિષે દયાવાન થવું.", "en": "They shall go on pilgrimage to holy places like Dwarika, perform there the due religious rites as prescribed by the scriptures and show benevolence towards the poor as far as possible.", "guRef": "શ્લોક ૮૩"}, {"ref": "Shlok 103", "gu": "અને મારા આશ્રિતો હોય તેમણે, શ્રુતિ અને સ્મૃતિએ પ્રતિપાદન કરેલો જે સદાચાર તેને ધર્મ જાણવો. અને શ્રીકૃષ્ણ ભગવાનને વિષે માહાત્મ્યજ્ઞાનથી યુક્ત જે ઘણો સ્નેહ, તેને ભક્તિ જાણવી.", "en": "Dharma shall be known as the actions of persons according to their Varna and Ashrama enjoined by the Shruties (Vedas) and Smriti (like Manusmriti, Yagnyavalkya Smriti etc.) Bhakti (devotion) shall be known as the limitless love to “MADHAVA” Shree Krishna combined with the realisation of His glory.", "guRef": "શ્લોક ૧૦૩"}, {"ref": "Shlok 104", "gu": "અને અમારા આશ્રિતો હોય તેમણે, ભગવાન વિના બીજા પદાર્થોમાં જે પ્રીતિ નહિ, તેને વૈરાગ્ય જાણવો. અને જીવ, માયા, તથા ઇશ્વર આ ત્રણના સ્વરૂપને જે રૂડી રીતે જાણવું તેને જ્ઞાન કહેલું છે, એમ જાણવું.", "en": "“Vairagya” (renunciation) means the detachment from the world except Shree Krishna. And knowledge means the clean understanding of the characteristic features of the JEEVA (self), the MAYA (matter), and the EASWARA (God).", "guRef": "શ્લોક ૧૦૪"}, {"ref": "Shlok 108", "gu": "અને તે ઇશ્વર કોણ ? તો પરંબ્રહ્મ ભગવાન પુરુષોત્તમ એવા જે શ્રીકૃષ્ણ તે ઇશ્વર છે. અને તે શ્રીકૃષ્ણ આપણા ઉપાસ્ય ઇષ્ટદેવ છે. અને સર્વે અવતારોના કારણ છે.", "en": "And, that God is Shree Krishna. He is called as the Prama-Brahman. He is called as Bhagwan, and Purushottama. He is the cause of all creations and incarnations. He is our beloved God. He is the object of our contemplation or meditation.", "guRef": "શ્લોક ૧૦૮"}, {"ref": "Shlok 114", "gu": "અને વિદ્યાદિક ગુણવાળા પુરુષના ગુણવાનપણાનું એ જ પરમ ફળ જાણવું, જે ભગવાનને વિષે ભક્તિ કરવી અને સત્સંગ કરવો. ભક્તિ અને સત્સંગ વિના તો વિદ્વાન હોય તે પણ અધોગતિને પામે છે.", "en": "The supreme aim of having good virtues is to pursue the divine devotion to Shree Krishna and to have the good company of His devotees. If this goal is not achieved, even scholars will meet their fate.", "guRef": "શ્લોક ૧૧૪"}, {"ref": "Shlok 121", "gu": "અને અમારો જે મત તે વિશિષ્ટાદ્વૈત છે, એમ જાણવું. અને જે ગોલોકધામ છે, એ અમોને પ્રિય છે. અને તે ગોલોક ધામને વિષે બ્રહ્મરૂપે કરીને ભગવાનની જે સેવા કરવી, એ અમોએ મુક્તિ માની છે, એમ જાણવું.", "en": "All my disciples shall understand that my school of Vedanta is VISHISHTADWAITA of Shree Ramanuja and my beloved abode is GOLOKDHAMA and the MUKTI one shall desire is to get the divine body in the Dhama just like that of Brahman and to render service to God Shree Krishna.", "guRef": "શ્લોક ૧૨૧"}, {"ref": "Shlok 139", "gu": "અને વળી મારા આશ્રિત એવા જે ગૃહસ્થાશ્રમી પુરુષો હોય તેમણે, માતા, પિતા અને ગુરૂ તથા રોગાતુર એવા કોઇપણ મનુષ્ય તેની સેવા જીવનપર્યંત પોતાના સામર્થ્ય પ્રમાણે કરવી.", "en": "As far as possible, my disciples shall attend to their mother, father, preceptor and a sick person and render service with proper care and nursing as they live.", "guRef": "શ્લોક ૧૩૯"}, {"ref": "Shlok 145", "gu": "અને વળી મારા આશ્રિત ગૃહસ્થાશ્રમી પુરુષો હોય તેમણે, આવકના દ્રવ્યને અનુસારે જ હમેશાં ખર્ચ કરવો, પણ તે ઉપરાંત ખર્ચ કરવો નહિ. અને જે પુરુષો આવક કરતાં વધારે ખર્ચ કરે છે, તેને મોટું દુઃખ થાય છે, એમ જાણવું.", "en": "They shall always spend only within the limit of their income. They shall keep it in mind clearly that non-adherence to this policy will lead to distress.", "guRef": "શ્લોક ૧૪૫"}, {"ref": "Shlok 201", "gu": "અને વળી બ્રહ્મચારી અને સાધુ પુરુષો હોય તેમણે, કોઇ કુબુદ્ધિવાળા દુષ્ટ પુરુષો પોતાને ગાળો દે, તથા મારે, તો એ સહન કરવું, પણ તેને સામી ગાળ દેવી નહિ, અને મારવો નહિ, અને તેનું જેમ હિત થાય તેમજ મનમાં ચિંતવન કરવું, પણ તેનું ભુડું થાય એવો તો સંકલ્પ પણ કરવો નહિ.", "en": "And even if they are insulted with harsh words or beaten by wicked persons, they shall not retaliate, but shall forgive those persons and pray for their well-being.", "guRef": "શ્લોક ૨૦૧"}, {"ref": "Shlok 204", "gu": "અને સર્વે શાસ્ત્રોના સારને અમોએ અમારી બુદ્ધિ વડે ઉદ્ધારીને આ શિક્ષાપત્રી લખી છે, અને આ શિક્ષાપત્રી સર્વે મનુષ્ય માત્રને મનવાંછિત ફળને આપનારી છે.", "en": "This SHIKSHAPATRI (epistle of precepts) is written by me, after extracting of Holy Scriptures. This will fulfil the wishes of the people.", "guRef": "શ્લોક ૨૦૪"}, {"ref": "Shlok 206", "gu": "અને અમારા આશ્રિત જે પુરુષો અને સ્ત્રીઓ આ શિક્ષાપત્રી પ્રમાણે વર્તશે, તો એ ધર્મ, અર્થ, કામ અને મોક્ષ આ ચારે પુરુષાર્થની સિદ્ધિને નિશ્ચય પામશે.", "en": "And it is certain that those males or females who follow this path will achieve the ultimate four objects of the life of mankind namely, Dharma (virtue) Artha (wealth) Kama (pleasure) and Moksha (salvation)", "guRef": "શ્લોક ૨૦૬"}, {"ref": "Shlok 208–209", "gu": "અને અમારા આશ્રિત સત્સંગીઓ હોય તેમણે, આ શિક્ષાપત્રીનો નિત્ય પ્રત્યે પાઠ કરવો, અને જેને ભણતાં આવડતું ન હોય, તેમણે તો આદર થકી આ શિક્ષાપત્રીનું શ્રવણ કરવું. અને આ શિક્ષાપત્રીને વાંચી સંભળાવે એવો કોઇ ન હોય, ત્યારે તો નિત્યપ્રત્યે આ શિક્ષાપત્રીની પૂજા કરવી, અને આ જે અમારી વાણી છે એ અમારૂં જ સ્વરૂપ છે, એમ જાણીને પરમ આદર થકી આ શિક્ષાપત્રી પૂજવી.", "en": "My disciples shall daily accomplish the sacred reading of this book. Those who are illiterate shall listen to it with reverence. When there is no one to read this book and tell them. They shall worship this book with reverence, taking the SHIKSHAPATRI as my own form.", "guRef": "શ્લોક ૨૦૮–૨૦૯"}]};
+
+function showDailyTeachings() {
+    const now = new Date();
+    const dayNumber = Math.floor(Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()) / 86400000);
+    const vach = dailyTeachings.vachanamrut[dayNumber % dailyTeachings.vachanamrut.length];
+    const shik = dailyTeachings.shikshapatri[dayNumber % dailyTeachings.shikshapatri.length];
+
+    document.getElementById("vachGu").textContent = vach.gu;
+    document.getElementById("vachEn").textContent = vach.en;
+    document.getElementById("vachRef").innerHTML = "";
+    const vachGuRef = document.createElement("span");
+    vachGuRef.className = "gu";
+    vachGuRef.lang = "gu";
+    vachGuRef.textContent = "વચનામૃત " + vach.guRef;
+    document.getElementById("vachRef").append("— ", vachGuRef, " · Vachanamrut " + vach.ref);
+
+    document.getElementById("shikGu").textContent = shik.gu;
+    document.getElementById("shikEn").textContent = shik.en;
+    document.getElementById("shikRef").innerHTML = "";
+    const shikGuRef = document.createElement("span");
+    shikGuRef.className = "gu";
+    shikGuRef.lang = "gu";
+    shikGuRef.textContent = "શિક્ષાપત્રી " + shik.guRef;
+    document.getElementById("shikRef").append("— ", shikGuRef, " · Shikshapatri " + shik.ref);
+}
+
+showDailyTeachings();
+// Refresh at local midnight if the page stays open.
+setInterval(showDailyTeachings, 60 * 1000);
+
+</script>
+</body>
+</html>
